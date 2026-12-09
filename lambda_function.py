@@ -8926,7 +8926,7 @@ FAQ_HTML = """<!DOCTYPE html>
   <li><strong>Forwards and other synthetic contracts.</strong> These give you a contract with a counterparty, not shares or an interest in shares. I do not broker them.</li>
 </ul>
 <p>If a company has no SPV supply but is not restricted, I can add you to my buyer list so you hear first if an approved allocation appears, and show you live first-layer SPVs in comparable companies that do welcome syndicates.</p>
-<p><strong>Restricted companies.</strong> Every company I cover must be approved by Rainmaker's compliance team, and some companies are restricted at the firm level, for example where the company objects to secondary trading. For a restricted company I cannot offer, solicit or arrange a trade in any form: not in shares, not through an SPV at any layer, and not through a forward or other synthetic contract. I also cannot keep a buyer list for it. If you ask about a restricted company, I will tell you I can't help with it.</p>
+<p><strong>Restricted companies.</strong> Every company I cover must be approved by Rainmaker's compliance team, and some companies are restricted at the firm level, for example where the company objects to secondary trading. For a restricted company I cannot offer, solicit or arrange a trade in any form: not in shares, not through an SPV at any layer, and not through a forward or other synthetic contract.</p>
 
 <h3 class="q" id="sellers">What do sellers need to provide?</h3>
 <ul>
