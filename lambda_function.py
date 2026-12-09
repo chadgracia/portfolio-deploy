@@ -8812,6 +8812,7 @@ FAQ_HTML = """<!DOCTYPE html>
         <ul>
           <li><a href="#minimum">What is your minimum?</a></li>
           <li><a href="#direct-spv">Direct shares or an SPV?</a></li>
+          <li><a href="#popular-names">Why can't I find single-layer or no-fee SPVs in the most popular names?</a></li>
           <li><a href="#sellers">What do sellers need to provide?</a></li>
           <li><a href="#buyers">What do buyers need to provide?</a></li>
           <li><a href="#verify">How do you verify a seller's shares?</a></li>
@@ -8914,6 +8915,17 @@ FAQ_HTML = """<!DOCTYPE html>
   <li><strong>SPV:</strong> you own an interest in a vehicle that owns the shares. A manager controls it and may charge upfront fees, management fees and carry. SPVs allow smaller tickets and can close faster, and are often the only route when a company won't approve new names on its cap table.</li>
 </ul>
 <p>With an SPV, know every layer between you and the company. A first-layer SPV holds the shares directly; a second-layer SPV holds an interest in another SPV, adding fees and risk. Ask for the ownership chain if it isn't clear.</p>
+
+<h3 class="q" id="popular-names">Why can't I find single-layer or no-fee SPVs in the most popular names?</h3>
+<p>Because in most of those names they were never created. A first-layer SPV exists only if the company let a syndicator into one of its funding rounds, usually through an investor's allocation or pro-rata rights. Many of the most sought-after companies raise only from a small group of large funds that invest directly from their own capital and do not syndicate. If the company never allowed SPVs into a round, there is no first-layer SPV supply to buy, and no structure can get around the company's transfer restrictions.</p>
+<p>In the hundreds of deals I review, I have not seen genuine first-layer SPV supply in names such as Neuralink, Anduril or Isomorphic Labs. The rare exceptions prove the rule: Anduril once let a single syndicator's SPV into a round, and that one vehicle is where its SPV supply comes from.</p>
+<p>No-fee offers are rare for a simple reason. A syndicator with a scarce allocation priced at the round or at market has no economic reason to give it away without a fee; the fee is how they are paid. When an offer in a popular name shows no fee, check the price: the syndicator's compensation is often built into a price above the round, or the seller is an investor exiting an existing position. Always compare the all-in cost (price plus every fee, at every layer), not the headline fee.</p>
+<p>What you will find instead:</p>
+<ul>
+  <li><strong>Second- or third-layer SPVs.</strong> Vehicles that own an interest in another SPV. Each layer adds fees, consents and risk, so ask for the full ownership chain.</li>
+  <li><strong>Forwards and other synthetic contracts.</strong> These give you a contract with a counterparty, not shares or an interest in shares. I do not broker them.</li>
+</ul>
+<p>If you want exposure to a company like this, I can add you to my buyer list so you hear first if an approved allocation appears, and show you live first-layer SPVs in comparable companies that do welcome syndicates.</p>
 
 <h3 class="q" id="sellers">What do sellers need to provide?</h3>
 <ul>
