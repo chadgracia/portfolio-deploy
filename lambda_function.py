@@ -8918,13 +8918,14 @@ FAQ_HTML = """<!DOCTYPE html>
 
 <h3 class="q" id="popular-names">Why can't I find single-layer or no-fee SPVs in the most popular names?</h3>
 <p>Because in most of those names they were never created. A first-layer SPV exists only if the company let a syndicator into one of its funding rounds, usually through an investor's allocation or pro-rata rights. Many of the most sought-after companies raise only from a small group of large funds that invest directly from their own capital and do not syndicate. If the company never allowed SPVs into a round, there is no first-layer SPV supply to buy, and no structure can get around the company's transfer restrictions.</p>
-<p>In the hundreds of deals I review, I have not seen genuine first-layer SPV supply in names such as Neuralink, Anduril or Isomorphic Labs. The rare exceptions prove the rule: Anduril once let a single syndicator's SPV into a round, and that one vehicle is where its SPV supply comes from.</p>
+<p>In the hundreds of deals I review, I have not seen genuine first-layer SPV supply in several of the most sought-after companies. The rare exceptions prove the rule: where one of these companies let a single syndicator into a round, that one vehicle is where all of its SPV supply comes from.</p>
 <p>No-fee offers are rare for a simple reason. A syndicator with a scarce allocation priced at the round or at market has no economic reason to give it away without a fee; the fee is how they are paid. When an offer in a popular name shows no fee, check the price: the syndicator's compensation is often built into a price above the round, or the seller is an investor exiting an existing position. Always compare the all-in cost (price plus every fee, at every layer), not the headline fee.</p>
 <p>What you will find instead:</p>
 <ul>
   <li><strong>Second- or third-layer SPVs.</strong> Vehicles that own an interest in another SPV. Each layer adds fees, consents and risk, so ask for the full ownership chain.</li>
   <li><strong>Forwards and other synthetic contracts.</strong> These give you a contract with a counterparty, not shares or an interest in shares. I do not broker them.</li>
 </ul>
+<p><strong>Restricted companies.</strong> Every company I cover must be approved by Rainmaker's compliance team, and some companies are restricted at the firm level, for example where the company objects to secondary trading. For a restricted company I cannot offer, solicit or arrange a trade in any form: not in shares, not through an SPV at any layer, and not through a forward or other synthetic contract. If a company you ask about is restricted, I will simply tell you I can't help with it.</p>
 <p>If you want exposure to a company like this, I can add you to my buyer list so you hear first if an approved allocation appears, and show you live first-layer SPVs in comparable companies that do welcome syndicates.</p>
 
 <h3 class="q" id="sellers">What do sellers need to provide?</h3>
