@@ -1,5 +1,8 @@
 # portfolio-deploy
 
+## RMS Restricted companies
+- `is_restricted(name)` (`restricted-issuers.json` + the flag in companies.json): dropped from the Demand Board and auction lists; auction page and watchlist row show RESTRICTED_TEXT; builder chips say "(restricted)", can't be added, and stay ticked if already picked (the save handler would delete a hidden one).
+
 ## SECURITY RULES — MANDATORY (read before any change)
 
 This repo is PUBLIC, and so are its GitHub Actions logs. Secrets have leaked from Chad's repos 5-6 times. Never again.

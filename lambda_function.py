@@ -155,6 +155,31 @@ def _org_type_ids(rec):
     return out
 
 
+# ── RMS Restricted companies ─────────────────────────────────────────────────────
+# From restricted-issuers.json (built daily by daily-brief from the Pipeline company field)
+# plus the flag in companies.json whenever this instance reads it. Unreadable = keep the last.
+RESTRICTED_FIELD  = "custom_label_4011458"
+RESTRICTED_OPTION = 7217010
+RESTRICTED_KEY    = "restricted-issuers.json"
+RESTRICTED_TEXT   = "This company is restricted. Rainmaker Securities does not trade it."
+_restricted_cache = {"ts": 0.0, "listed": frozenset(), "flagged": frozenset()}
+
+
+def is_restricted(name):
+    """True when this company name is RMS Restricted. Never raises."""
+    c = _restricted_cache
+    if time.time() - c["ts"] > 600:
+        c["ts"] = time.time()
+        try:
+            obj = boto3.client("s3").get_object(Bucket=COMPANIES_BUCKET, Key=RESTRICTED_KEY)
+            rows = json.loads(obj["Body"].read()).get("companies") or []
+            c["listed"] = frozenset(str(r.get("name") or "").strip().lower() for r in rows if r.get("name"))
+        except Exception as e:
+            print(f"restricted: list not read ({type(e).__name__})")
+    n = str(name or "").strip().lower()
+    return bool(n) and (n in c["listed"] or n in c["flagged"])
+
+
 def tracked_companies():
     """{company_id(str): name} for Unicorn + Private Company orgs, sorted by name.
     Read once from the CRM snapshot, then cached on the warm instance."""
@@ -165,13 +190,18 @@ def tracked_companies():
     obj = s3.get_object(Bucket=COMPANIES_BUCKET, Key=COMPANIES_KEY)
     data = json.loads(obj["Body"].read())
     out = {}
+    flagged = set()
     for rec in data.get("companies", []):
+        flag = (rec.get("custom_fields") or {}).get(RESTRICTED_FIELD)
+        if str(RESTRICTED_OPTION) in {str(v) for v in (flag if isinstance(flag, list) else [flag])}:
+            flagged.add((rec.get("name") or "").strip().lower())
         if not (_org_type_ids(rec) & KEEP_ORG_TYPE_IDS):
             continue
         cid, name = rec.get("id"), (rec.get("name") or "").strip()
         if cid is None or not name:
             continue
         out[str(cid)] = name
+    _restricted_cache["flagged"] = frozenset(flagged)
     _companies_cache = dict(sorted(out.items(), key=lambda kv: kv[1].lower()))
     return _companies_cache
 
@@ -1568,10 +1598,14 @@ def render_watchlist_builder(client_id):
             hl = bool(cid and cid in cats)
             if hl:
                 n_hl += 1
+            # Restricted: can't be added. One already picked stays ticked and removable, so
+            # saving this form never silently drops a stored interest.
+            rs = is_restricted(name)
             rows.append(
                 f'<label class="wchip" data-name="{html.escape(name.lower(), quote=True)}" '
-                f'data-hl="{1 if hl else 0}"><input type="checkbox" name="keep_{side}" '
-                f'value="{oid}"{" checked" if picked else ""}><span>{html.escape(name)}</span></label>')
+                f'data-hl="{1 if hl and not rs else 0}"><input type="checkbox" name="keep_{side}" '
+                f'value="{oid}"{" checked" if picked else ""}{" disabled" if rs and not picked else ""}>'
+                f'<span>{html.escape(name)}{" (restricted)" if rs else ""}</span></label>')
         if not rows:
             return ('<p class="empty">The company list couldn’t be loaded right now. '
                     'Please try again shortly.</p>')
@@ -2340,7 +2374,7 @@ def _render_unified_nav(client_id):
     auctions_tab = ""
     try:
         live_ids = [aid for aid, auc in (_load_auctions() or {}).items()
-                   if _auction_is_live(auc.get("close_date"))]
+                   if _auction_is_live(auc.get("close_date")) and not is_restricted(auc.get("company"))]
         if len(live_ids) == 1:
             auctions_href = f"?view=auction&id={urllib.parse.quote(str(live_ids[0]))}"
         elif live_ids:
@@ -3379,6 +3413,7 @@ def render_send_link():
     # field stays free-text and the note below it says the name must match exactly.
     try:
         wb_names = sorted(set(tracked_companies().values()), key=str.lower)
+        wb_names = [n for n in wb_names if not is_restricted(n)]
     except Exception as e:
         print(f"send_link: company list unavailable: {e}")
         wb_names = []
@@ -6418,6 +6453,7 @@ def render_demand_board(client_id, is_admin):
         rows = [r for r in (data.get("rows") or [])
                if isinstance(r, dict)
                and not (r.get("company") or "").strip().endswith("$")
+               and not is_restricted(r.get("company"))
                and (r.get("buyers") or 0) > 0]
         rows.sort(key=lambda r: (-(r.get("buyers") or 0), (r.get("company") or "").lower()))
 
@@ -6490,7 +6526,7 @@ def render_auction_list(client_id, is_admin):
     closed auctions. The caller (the session-gated route) enforces the same
     login wall as the buyer auction view; admins see this read-only list too."""
     live = [(aid, auc) for aid, auc in _load_auctions().items()
-           if _auction_is_live(auc.get("close_date"))]
+           if _auction_is_live(auc.get("close_date")) and not is_restricted(auc.get("company"))]
     live.sort(key=lambda kv: (kv[1].get("company") or "").lower())
 
     if live:
@@ -6616,7 +6652,7 @@ def render_live_auctions_overview(client_id):
     the same book. Reserve stays admin-only (see render_auction's own gate on
     "ask"), so this only ever surfaces the current top bid."""
     live = [(aid, auc) for aid, auc in _load_auctions().items()
-            if _auction_is_live(auc.get("close_date"))]
+            if _auction_is_live(auc.get("close_date")) and not is_restricted(auc.get("company"))]
     live.sort(key=lambda kv: kv[1].get("close_date") or "9999-99-99")
 
     if not live:
@@ -6671,6 +6707,9 @@ def render_auction(auction_id, client_id, is_admin, err="", min_bump=""):
                              view="auction", client_id=client_id)
 
     company = auc.get("company") or ""
+    if is_restricted(company):
+        return html_response(f"<h1>{html.escape(company)}</h1><p class='wl-soft'>{RESTRICTED_TEXT}</p>",
+                             view="auction", client_id=client_id)
     bids = _load_auction_bids(auction_id)
     ranked = sorted(bids.values(),
                     key=lambda b: (-(_auc_num(b.get("gross")) or 0),
@@ -7634,6 +7673,10 @@ def render_watchlist_status(client_id, is_admin=False):
                     f'title="Remove from watchlist">&times;</button>'
                 )
             safe_cell = f'<div class="wl-corow">{_inner}</div>'
+            if is_restricted(nm):
+                rows += (f'<tr><td class="wl-co">{safe_cell}</td>'
+                         f'<td colspan="6" class="wl-soft">{RESTRICTED_TEXT}</td></tr>')
+                continue
             if _m.get("blocked"):
                 safe_cell += '<div class="wl-blocked">Company blocks direct transfers</div>'
             if _m.get("catalyst"):
@@ -8069,6 +8112,8 @@ def _route(event, context):
                     _inc = _auc_increment(_auc_rec, _prior_top)
                     if _gross < _prior_top + _inc:
                         _min_bump = _inc
+            if _aid and is_restricted(((_load_auctions() or {}).get(_aid) or {}).get("company")):
+                _bad_bid = True          # the page shows the restricted notice
             if _aid and _email and not _bad_bid and _min_bump is None:
                 _bid = {
                     "gross": _gross,
